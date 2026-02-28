@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "contact-form-new",
+      "settings": {
+        "heading": "Get in Touch",
+        "subheading": "We'd love to hear from you"
+      }
+    }
+  },
+  "order": ["main"]
+}

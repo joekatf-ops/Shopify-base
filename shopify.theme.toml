@@ -1,0 +1,4 @@
+[environments.cadian]
+store = "cadiansleep.com"
+theme = "cadian-custom"
+ignore = ["config/settings_data.json"]

@@ -1,0 +1,18 @@
+{
+  "brand": "Cadian",
+  "store": "cadiansleep.com",
+  "colors": {
+    "navy": "#121957",
+    "soft_blue": "#A8D2FD",
+    "yellow": "#FBFF12",
+    "bright_blue": "#1636FA",
+    "white": "#FFFFFF",
+    "off_white": "#F8F9FA"
+  },
+  "fonts": {
+    "heading": "Host Grotesk",
+    "body": "Host Grotesk"
+  },
+  "positioning": "Sleep performance brand. Grounding bed sheets as hero product.",
+  "tagline": "Sleep like the earth intended."
+}

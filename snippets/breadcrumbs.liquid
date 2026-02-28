@@ -1,0 +1,140 @@
+{% comment %}
+  Breadcrumbs Snippet
+  Renders breadcrumb navigation with Schema.org structured data.
+  Handles product, collection, article, page, and blog templates.
+{% endcomment %}
+
+{%- unless template.name == 'index' or template.name == 'cart' or template.name == '404' -%}
+  {%- liquid
+    assign breadcrumb_items = '' | split: ','
+  -%}
+
+  <nav class="breadcrumbs" aria-label="{{ 'general.breadcrumbs.label' | t }}">
+    <ol class="breadcrumbs__list list-unstyled" itemscope itemtype="https://schema.org/BreadcrumbList">
+      {%- comment %} Home {% endcomment -%}
+      <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a href="{{ routes.root_url }}" class="breadcrumbs__link" itemprop="item">
+          <span itemprop="name">{{ 'general.breadcrumbs.home' | t }}</span>
+        </a>
+        <meta itemprop="position" content="1">
+        <span class="breadcrumbs__separator" aria-hidden="true">{%- render 'icon-chevron' -%}</span>
+      </li>
+
+      {%- case template.name -%}
+        {%- when 'product' -%}
+          {%- if collection -%}
+            <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <a href="{{ collection.url }}" class="breadcrumbs__link" itemprop="item">
+                <span itemprop="name">{{ collection.title | escape }}</span>
+              </a>
+              <meta itemprop="position" content="2">
+              <span class="breadcrumbs__separator" aria-hidden="true">{%- render 'icon-chevron' -%}</span>
+            </li>
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ product.title | escape }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ product.url }}">
+              <meta itemprop="position" content="3">
+            </li>
+          {%- elsif product.collections.size > 0 -%}
+            <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <a href="{{ product.collections.first.url }}" class="breadcrumbs__link" itemprop="item">
+                <span itemprop="name">{{ product.collections.first.title | escape }}</span>
+              </a>
+              <meta itemprop="position" content="2">
+              <span class="breadcrumbs__separator" aria-hidden="true">{%- render 'icon-chevron' -%}</span>
+            </li>
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ product.title | escape }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ product.url }}">
+              <meta itemprop="position" content="3">
+            </li>
+          {%- else -%}
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ product.title | escape }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ product.url }}">
+              <meta itemprop="position" content="2">
+            </li>
+          {%- endif -%}
+
+        {%- when 'collection' -%}
+          {%- if current_tags -%}
+            <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <a href="{{ collection.url }}" class="breadcrumbs__link" itemprop="item">
+                <span itemprop="name">{{ collection.title | escape }}</span>
+              </a>
+              <meta itemprop="position" content="2">
+              <span class="breadcrumbs__separator" aria-hidden="true">{%- render 'icon-chevron' -%}</span>
+            </li>
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ current_tags | join: ' + ' }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ collection.url }}/{{ current_tags | join: '+' }}">
+              <meta itemprop="position" content="3">
+            </li>
+          {%- else -%}
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ collection.title | escape }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ collection.url }}">
+              <meta itemprop="position" content="2">
+            </li>
+          {%- endif -%}
+
+        {%- when 'article' -%}
+          <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <a href="{{ blog.url }}" class="breadcrumbs__link" itemprop="item">
+              <span itemprop="name">{{ blog.title | escape }}</span>
+            </a>
+            <meta itemprop="position" content="2">
+            <span class="breadcrumbs__separator" aria-hidden="true">{%- render 'icon-chevron' -%}</span>
+          </li>
+          <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+            <span itemprop="name">{{ article.title | escape }}</span>
+            <meta itemprop="item" content="{{ shop.url }}{{ article.url }}">
+            <meta itemprop="position" content="3">
+          </li>
+
+        {%- when 'blog' -%}
+          {%- if current_tags -%}
+            <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <a href="{{ blog.url }}" class="breadcrumbs__link" itemprop="item">
+                <span itemprop="name">{{ blog.title | escape }}</span>
+              </a>
+              <meta itemprop="position" content="2">
+              <span class="breadcrumbs__separator" aria-hidden="true">{%- render 'icon-chevron' -%}</span>
+            </li>
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ current_tags | join: ' + ' }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ blog.url }}/tagged/{{ current_tags | join: '+' }}">
+              <meta itemprop="position" content="3">
+            </li>
+          {%- else -%}
+            <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+              <span itemprop="name">{{ blog.title | escape }}</span>
+              <meta itemprop="item" content="{{ shop.url }}{{ blog.url }}">
+              <meta itemprop="position" content="2">
+            </li>
+          {%- endif -%}
+
+        {%- when 'page' -%}
+          <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+            <span itemprop="name">{{ page.title | escape }}</span>
+            <meta itemprop="item" content="{{ shop.url }}{{ page.url }}">
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- when 'search' -%}
+          <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+            <span itemprop="name">{{ 'general.search.title' | t }}</span>
+            <meta itemprop="item" content="{{ shop.url }}{{ routes.search_url }}">
+            <meta itemprop="position" content="2">
+          </li>
+
+        {%- when 'list-collections' -%}
+          <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+            <span itemprop="name">{{ 'general.breadcrumbs.collections' | t }}</span>
+            <meta itemprop="item" content="{{ shop.url }}{{ routes.collections_url }}">
+            <meta itemprop="position" content="2">
+          </li>
+      {%- endcase -%}
+    </ol>
+  </nav>
+{%- endunless -%}

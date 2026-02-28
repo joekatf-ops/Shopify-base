@@ -1,0 +1,165 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "cart-items": {
+      "type": "main-cart-items",
+      "settings": {
+        "image_size_desktop": 90,
+        "image_size_mobile": 90,
+        "image_link": false,
+        "title_font_size_desktop": 16,
+        "title_font_size_mobile": 14,
+        "title_font_weight": "600",
+        "title_color": "#1a1a1a",
+        "title_link": false,
+        "displayed_variants": "compact",
+        "prices_position": "right",
+        "displayed_compare_prices": "product",
+        "item_price_color": "#000000",
+        "price_font_size": 17,
+        "item_compare_price_color": "#666666",
+        "compare_price_font_size": 12,
+        "display_discount_badge": false,
+        "discount_badge_icon_type": "default",
+        "discount_badge_custom_svg": "",
+        "discount_badge_icon_color": "#189b20",
+        "discount_badge_icon_size": 16,
+        "discount_badge_text_color": "#189b20",
+        "discount_badge_font_size": 10,
+        "discount_badge_font_weight": "500",
+        "discount_badge_bg_color": "#e2feea",
+        "discount_badge_border_color": "#26dc31",
+        "discount_badge_border_width": 1,
+        "discount_badge_border_radius": 4,
+        "discount_badge_padding_vertical": 0,
+        "discount_badge_padding_horizontal": 5,
+        "show_subscription_badge": true,
+        "subscription_badge_text": "Subscription",
+        "subscription_badge_bg": "#008ccc",
+        "subscription_badge_text_color": "#ffffff",
+        "subscription_badge_font_size": 9,
+        "subscription_badge_padding_vertical": 4,
+        "subscription_badge_padding_horizontal": 10,
+        "subscription_badge_border_radius": 3,
+        "subscription_badge_border_width": 1,
+        "subscription_badge_border_color": "#000000",
+        "free_badge_text": "FREE",
+        "free_badge_bg_color": "#1be767",
+        "free_badge_text_color": "#015c24",
+        "free_badge_font_size": 11,
+        "free_badge_font_weight": "600",
+        "free_badge_padding_vertical": 4,
+        "free_badge_padding_horizontal": 8,
+        "free_badge_border_radius": 4,
+        "free_badge_border_width": 0,
+        "free_badge_border_color": "#22c55e",
+        "remove_button_text": "Remove",
+        "quantity_label": "Quantity",
+        "quantity_font_size": 12,
+        "quantity_container_padding": 0,
+        "quantity_corner_radius": 2,
+        "quantity_border_width": 0,
+        "quantity_border_color": "#000000",
+        "quantity_input_background": "#ffffff",
+        "quantity_input_padding": 0.3,
+        "quantity_separators_opacity": 0,
+        "quantity_padding": 0.2,
+        "quantity_buttons_background": "#008ccc",
+        "quantity_buttons_icon_color": "#ffffff",
+        "quantity_buttons_border_color": "#000000",
+        "quantity_buttons_border_width": 1,
+        "quantity_round_btns": false,
+        "quantity_outline_btns": false,
+        "quantity_btns_icon_size": 75,
+        "margin_top": 12,
+        "margin_bottom": 12,
+        "show_subscription_upgrade": true,
+        "override_subscription_upgrade_button": true,
+        "subscription_upgrade_discount_text": "Subscribe and <strong>Save</strong> <strong>[discount]%</strong>",
+        "subscription_upgrade_font_size": 13,
+        "subscription_upgrade_font_weight": 400,
+        "subscription_upgrade_text_color": "#000000",
+        "subscription_upgrade_bg_color": "#008ccc",
+        "subscription_upgrade_border_color": "#000000",
+        "subscription_upgrade_border_width": 2,
+        "subscription_upgrade_border_radius": 4,
+        "subscription_upgrade_padding_vertical": 9,
+        "subscription_upgrade_padding_horizontal": 16,
+        "subscription_upgrade_hover_text_color": "#ffffff",
+        "subscription_upgrade_hover_bg_color": "#000000",
+        "subscription_upgrade_spacing_top": 0,
+        "subscription_upgrade_toggle_style": true,
+        "subscription_upgrade_toggle_grouped": true,
+        "subscription_upgrade_toggle_width": 44,
+        "subscription_upgrade_toggle_height": 22,
+        "subscription_upgrade_toggle_active_color": "#008ccc",
+        "subscription_upgrade_toggle_inactive_color": "#cccccc",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "cart-footer": {
+      "type": "main-cart-footer",
+      "blocks": {
+        "dec6ac13-eef3-4b4c-900a-e550eb977500": {
+          "type": "discount_field",
+          "disabled": true,
+          "settings": {
+            "placeholder": "Enter discount code",
+            "btn_label": "ADD",
+            "error_msg": "Please enter a discount code!"
+          }
+        },
+        "subtotal": {
+          "type": "subtotal",
+          "settings": {}
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "dec6ac13-eef3-4b4c-900a-e550eb977500",
+        "subtotal",
+        "buttons"
+      ],
+      "settings": {}
+    },
+    "featured-collection": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "lol",
+        "products_to_show": 4,
+        "grid_columns_mobile": 2,
+        "grid_columns_desktop": 4,
+        "heading_color": "#000000",
+        "card_background": "#ffffff",
+        "card_border_color": "#e5e7eb",
+        "image_fit": "contain",
+        "image_background": "#f8f8f8",
+        "title_color": "#000000",
+        "show_custom_badges": false,
+        "price_color": "#000000",
+        "compare_price_color": "#999999",
+        "show_sale_badge": true,
+        "sale_badge_text": "",
+        "show_view_all": true,
+        "view_all_text": "View all products"
+      }
+    }
+  },
+  "order": [
+    "cart-items",
+    "cart-footer",
+    "featured-collection"
+  ]
+}

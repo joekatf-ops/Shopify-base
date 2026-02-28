@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "faq-accordion-4",
+      "settings": {
+        "heading": "Frequently Asked Questions",
+        "subheading": "Find answers to common questions"
+      }
+    }
+  },
+  "order": ["main"]
+}

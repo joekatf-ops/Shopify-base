@@ -1,0 +1,897 @@
+{%- liquid
+  assign bg_color = section.settings.background_color
+  assign text_color = section.settings.text_color
+  assign accent_color = section.settings.accent_color
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign show_search = section.settings.show_search
+  assign search_placeholder = section.settings.search_placeholder
+
+  assign categories = ''
+  for block in section.blocks
+    if block.type == 'faq_item'
+      assign cat = block.settings.category | strip
+      if cat == blank
+        assign cat = 'General'
+      endif
+      unless categories contains cat
+        if categories != ''
+          assign categories = categories | append: '|||'
+        endif
+        assign categories = categories | append: cat
+      endunless
+    endif
+  endfor
+  assign category_array = categories | split: '|||'
+-%}
+
+<style>
+  .ultimate-faq-{{ section.id }} {
+    background-color: {{ bg_color }};
+    padding-top: {{ padding_top }}px;
+    padding-bottom: {{ padding_bottom }}px;
+    color: {{ text_color }};
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__container {
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__heading {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 12px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__subheading {
+    font-size: 18px;
+    line-height: 1.6;
+    margin: 0 0 24px;
+    opacity: 0.75;
+  }
+
+  /* ---- Search Bar ---- */
+  .ultimate-faq-{{ section.id }} .ufaq__search-wrap {
+    max-width: 500px;
+    margin: 0 auto 36px;
+    position: relative;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-input {
+    width: 100%;
+    padding: 14px 20px 14px 48px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #fff;
+    color: {{ text_color }};
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-input:focus {
+    border-color: {{ accent_color }};
+    box-shadow: 0 0 0 3px {{ accent_color }}26;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-clear {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: none;
+    color: {{ text_color }};
+    opacity: 0.5;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-clear:hover {
+    opacity: 1;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-clear.is-visible {
+    display: block;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__no-results {
+    text-align: center;
+    padding: 40px 20px;
+    font-size: 16px;
+    opacity: 0.6;
+    display: none;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__no-results.is-visible {
+    display: block;
+  }
+
+  /* ---- Layout: Sidebar + Content ---- */
+  .ultimate-faq-{{ section.id }} .ufaq__layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  /* ---- Sidebar Nav (Desktop) ---- */
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar {
+    position: sticky;
+    top: 20px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-nav li {
+    margin-bottom: 4px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    color: {{ text_color }};
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s ease, color 0.2s ease;
+    gap: 10px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-btn:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-btn.is-active {
+    background: {{ accent_color }};
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-btn .ufaq__cat-count {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.6;
+    background: rgba(0, 0, 0, 0.06);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__sidebar-btn.is-active .ufaq__cat-count {
+    background: rgba(255, 255, 255, 0.2);
+    opacity: 1;
+  }
+
+  /* ---- Mobile Tabs ---- */
+  .ultimate-faq-{{ section.id }} .ufaq__mobile-tabs {
+    display: none;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-bottom: 24px;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__mobile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__mobile-tab {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    background: transparent;
+    border-radius: 50px;
+    font-size: 14px;
+    font-family: inherit;
+    color: {{ text_color }};
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__mobile-tab:hover {
+    border-color: {{ accent_color }};
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__mobile-tab.is-active {
+    background: {{ accent_color }};
+    border-color: {{ accent_color }};
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* ---- FAQ Content Area ---- */
+  .ultimate-faq-{{ section.id }} .ufaq__content {
+    min-width: 0;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__category-group {
+    margin-bottom: 32px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__category-group[hidden] {
+    display: none;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__category-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid {{ accent_color }};
+    display: inline-block;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__item[hidden] {
+    display: none;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__question-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 18px 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    color: {{ text_color }};
+    gap: 16px;
+    line-height: 1.4;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__question-btn:focus-visible {
+    outline: 2px solid {{ accent_color }};
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__toggle-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;
+    color: {{ accent_color }};
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__item.is-open .ufaq__toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__answer {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__answer-inner {
+    padding: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.7;
+    opacity: 0.85;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__answer-inner p {
+    margin: 0 0 10px;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__answer-inner p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__answer-inner a {
+    color: {{ accent_color }};
+    text-decoration: underline;
+  }
+
+  .ultimate-faq-{{ section.id }} .ufaq__search-highlight {
+    background: {{ accent_color }}33;
+    padding: 1px 2px;
+    border-radius: 2px;
+  }
+
+  /* ---- Responsive ---- */
+  @media screen and (max-width: 899px) {
+    .ultimate-faq-{{ section.id }} .ufaq__layout {
+      display: block;
+    }
+
+    .ultimate-faq-{{ section.id }} .ufaq__sidebar {
+      display: none;
+    }
+
+    .ultimate-faq-{{ section.id }} .ufaq__mobile-tabs {
+      display: flex;
+    }
+
+    .ultimate-faq-{{ section.id }} .ufaq__heading {
+      font-size: 28px;
+    }
+
+    .ultimate-faq-{{ section.id }} .ufaq__subheading {
+      font-size: 16px;
+    }
+
+    .ultimate-faq-{{ section.id }} .ufaq__category-title {
+      font-size: 20px;
+    }
+  }
+</style>
+
+<section class="ultimate-faq-{{ section.id }}" data-section-id="{{ section.id }}">
+  <div class="ufaq__container">
+    {%- if heading != blank or subheading != blank -%}
+      <div class="ufaq__header">
+        {%- if heading != blank -%}
+          <h2 class="ufaq__heading">{{ heading | escape }}</h2>
+        {%- endif -%}
+        {%- if subheading != blank -%}
+          <p class="ufaq__subheading">{{ subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if show_search -%}
+      <div class="ufaq__search-wrap">
+        <svg class="ufaq__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          class="ufaq__search-input"
+          placeholder="{{ search_placeholder | escape }}"
+          data-ufaq-search
+          aria-label="Search frequently asked questions"
+        >
+        <button class="ufaq__search-clear" data-ufaq-clear aria-label="Clear search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      {%- comment -%} Mobile tab navigation {%- endcomment -%}
+      <div class="ufaq__mobile-tabs" role="tablist" aria-label="FAQ categories">
+        <button
+          class="ufaq__mobile-tab is-active"
+          data-ufaq-tab="all"
+          role="tab"
+          aria-selected="true"
+        >
+          All
+        </button>
+        {%- for cat in category_array -%}
+          <button
+            class="ufaq__mobile-tab"
+            data-ufaq-tab="{{ cat | handleize }}"
+            role="tab"
+            aria-selected="false"
+          >
+            {{ cat | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="ufaq__layout">
+        {%- comment -%} Desktop sidebar {%- endcomment -%}
+        <aside class="ufaq__sidebar">
+          <ul class="ufaq__sidebar-nav" role="tablist" aria-label="FAQ categories">
+            <li>
+              <button
+                class="ufaq__sidebar-btn is-active"
+                data-ufaq-tab="all"
+                role="tab"
+                aria-selected="true"
+              >
+                All
+                <span class="ufaq__cat-count">{{ section.blocks.size }}</span>
+              </button>
+            </li>
+            {%- for cat in category_array -%}
+              {%- assign cat_count = 0 -%}
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'faq_item' -%}
+                  {%- assign block_cat = block.settings.category | strip -%}
+                  {%- if block_cat == blank -%}{%- assign block_cat = 'General' -%}{%- endif -%}
+                  {%- if block_cat == cat -%}
+                    {%- assign cat_count = cat_count | plus: 1 -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <li>
+                <button
+                  class="ufaq__sidebar-btn"
+                  data-ufaq-tab="{{ cat | handleize }}"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  {{ cat | escape }}
+                  <span class="ufaq__cat-count">{{ cat_count }}</span>
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </aside>
+
+        {%- comment -%} FAQ content grouped by category {%- endcomment -%}
+        <div class="ufaq__content" role="tabpanel">
+          {%- for cat in category_array -%}
+            <div class="ufaq__category-group" data-ufaq-category="{{ cat | handleize }}">
+              <h3 class="ufaq__category-title">{{ cat | escape }}</h3>
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'faq_item' -%}
+                  {%- assign block_cat = block.settings.category | strip -%}
+                  {%- if block_cat == blank -%}{%- assign block_cat = 'General' -%}{%- endif -%}
+                  {%- if block_cat == cat -%}
+                    <div
+                      class="ufaq__item"
+                      data-ufaq-item
+                      data-category="{{ cat | handleize }}"
+                      data-question="{{ block.settings.question | escape | downcase }}"
+                      data-answer="{{ block.settings.answer | strip_html | escape | downcase }}"
+                      {{ block.shopify_attributes }}
+                    >
+                      <button
+                        class="ufaq__question-btn"
+                        aria-expanded="false"
+                        aria-controls="ufaq-answer-{{ section.id }}-{{ block.id }}"
+                        data-ufaq-trigger
+                      >
+                        <span>{{ block.settings.question | escape }}</span>
+                        <svg class="ufaq__toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                      </button>
+                      <div
+                        class="ufaq__answer"
+                        id="ufaq-answer-{{ section.id }}-{{ block.id }}"
+                        role="region"
+                        data-ufaq-answer
+                      >
+                        <div class="ufaq__answer-inner rte">
+                          {{ block.settings.answer }}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+          <div class="ufaq__no-results" data-ufaq-no-results>
+            No questions match your search. Try different keywords.
+          </div>
+        </div>
+      </div>
+    {%- else -%}
+      {%- if request.design_mode -%}
+        <div style="text-align: center; padding: 40px 20px; opacity: 0.6;">
+          <p>Add FAQ item blocks using the theme editor. Assign a category to each to organize them into tabs.</p>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{%- comment -%} FAQ Structured Data {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'faq_item' and block.settings.question != blank -%}
+            {
+              "@type": "Question",
+              "name": {{ block.settings.question | json }},
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": {{ block.settings.answer | strip_html | json }}
+              }
+            }{% unless forloop.last %},{% endunless %}
+          {%- endif -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+<script>
+  (function() {
+    var section = document.querySelector('.ultimate-faq-{{ section.id }}');
+    if (!section) return;
+
+    /* ---- Category Tab Switching ---- */
+    var allTabs = section.querySelectorAll('[data-ufaq-tab]');
+    var categoryGroups = section.querySelectorAll('[data-ufaq-category]');
+
+    function setActiveCategory(cat) {
+      allTabs.forEach(function(tab) {
+        var isActive = tab.dataset.ufaqTab === cat;
+        tab.classList.toggle('is-active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      categoryGroups.forEach(function(group) {
+        if (cat === 'all') {
+          group.removeAttribute('hidden');
+        } else {
+          group.toggleAttribute('hidden', group.dataset.ufaqCategory !== cat);
+        }
+      });
+    }
+
+    allTabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        setActiveCategory(tab.dataset.ufaqTab);
+      });
+    });
+
+    /* ---- Accordion Toggle ---- */
+    var triggers = section.querySelectorAll('[data-ufaq-trigger]');
+
+    triggers.forEach(function(trigger) {
+      trigger.addEventListener('click', function() {
+        var item = trigger.closest('[data-ufaq-item]');
+        var answer = item.querySelector('[data-ufaq-answer]');
+        var isOpen = item.classList.contains('is-open');
+
+        if (isOpen) {
+          item.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+
+    /* ---- Search / Filter ---- */
+    var searchInput = section.querySelector('[data-ufaq-search]');
+    var clearBtn = section.querySelector('[data-ufaq-clear]');
+    var noResults = section.querySelector('[data-ufaq-no-results]');
+    var items = section.querySelectorAll('[data-ufaq-item]');
+
+    if (searchInput) {
+      var searchTimer;
+
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function() {
+          performSearch(searchInput.value.trim().toLowerCase());
+        }, 200);
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+          searchInput.value = '';
+          clearBtn.classList.remove('is-visible');
+          performSearch('');
+          searchInput.focus();
+        });
+      }
+    }
+
+    function performSearch(query) {
+      if (clearBtn) {
+        clearBtn.classList.toggle('is-visible', query.length > 0);
+      }
+
+      if (query === '') {
+        items.forEach(function(item) {
+          item.removeAttribute('hidden');
+        });
+        categoryGroups.forEach(function(group) {
+          group.removeAttribute('hidden');
+        });
+        if (noResults) noResults.classList.remove('is-visible');
+
+        /* Restore tab state */
+        var activeTab = section.querySelector('[data-ufaq-tab].is-active');
+        if (activeTab) {
+          setActiveCategory(activeTab.dataset.ufaqTab);
+        }
+        return;
+      }
+
+      /* During search, show all category groups */
+      categoryGroups.forEach(function(group) {
+        group.removeAttribute('hidden');
+      });
+
+      var visibleCount = 0;
+
+      items.forEach(function(item) {
+        var questionText = item.dataset.question || '';
+        var answerText = item.dataset.answer || '';
+        var matches = questionText.indexOf(query) > -1 || answerText.indexOf(query) > -1;
+
+        if (matches) {
+          item.removeAttribute('hidden');
+          visibleCount++;
+        } else {
+          item.setAttribute('hidden', '');
+        }
+      });
+
+      /* Hide empty category groups */
+      categoryGroups.forEach(function(group) {
+        var visibleItems = group.querySelectorAll('[data-ufaq-item]:not([hidden])');
+        if (visibleItems.length === 0) {
+          group.setAttribute('hidden', '');
+        }
+      });
+
+      if (noResults) {
+        noResults.classList.toggle('is-visible', visibleCount === 0);
+      }
+    }
+
+    /* ---- Resize handler for open items ---- */
+    var resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function() {
+        section.querySelectorAll('[data-ufaq-item].is-open [data-ufaq-answer]').forEach(function(answer) {
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        });
+      }, 150);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "FAQ with Categories",
+  "tag": "section",
+  "class": "section-ultimate-faq",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Help Center"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Browse our frequently asked questions by category or search for specific topics."
+    },
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder text",
+      "default": "Search for answers..."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#2563eb"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum content width",
+      "min": 800,
+      "max": 1400,
+      "step": 20,
+      "unit": "px",
+      "default": 1100
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category",
+          "info": "Group questions under this category name. Items with the same category are grouped together.",
+          "default": "General"
+        },
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How does this work?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>This is the answer to the question. You can include rich text formatting, links, and lists.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ with Categories",
+      "blocks": [
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping",
+            "question": "How long does shipping take?",
+            "answer": "<p>Standard shipping takes 5-7 business days. Expedited options are available at checkout.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping",
+            "question": "Do you ship internationally?",
+            "answer": "<p>Yes, we ship to over 50 countries. International shipping rates are calculated at checkout based on your location.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping",
+            "question": "Can I track my order?",
+            "answer": "<p>Absolutely! Once your order ships, you will receive a tracking number via email that you can use to follow your package.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Returns",
+            "question": "What is your return policy?",
+            "answer": "<p>We accept returns within 30 days of purchase. Items must be unused and in their original packaging.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Returns",
+            "question": "How do I initiate a return?",
+            "answer": "<p>Contact our support team through the contact page or email us directly. We will provide a prepaid return label.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Products",
+            "question": "Are your products cruelty-free?",
+            "answer": "<p>Yes, all of our products are cruelty-free and never tested on animals. We are certified by Leaping Bunny.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Products",
+            "question": "What ingredients do you use?",
+            "answer": "<p>We use premium, ethically sourced ingredients. Full ingredient lists are available on each product page.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Account",
+            "question": "How do I create an account?",
+            "answer": "<p>Click the account icon in the header and select 'Create Account'. You will need a valid email address to register.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Account",
+            "question": "I forgot my password. What should I do?",
+            "answer": "<p>Click 'Forgot Password' on the login page. Enter your email address and we will send you a password reset link.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

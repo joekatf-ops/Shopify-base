@@ -1,0 +1,848 @@
+{% comment %}
+  Ultimate DTC Theme - Charged Style Footer
+  Features: Dark gradient background, large brand statement, prominent newsletter,
+  bold social icons with hover, trust badges, legal links bottom bar
+{% endcomment %}
+
+{%- liquid
+  assign bg_color = section.settings.background_color
+  assign bg_gradient_end = section.settings.gradient_end_color
+  assign accent_color = section.settings.accent_color
+  assign accent_secondary = section.settings.accent_secondary_color
+  assign text_color = section.settings.text_color
+  assign heading_color = section.settings.heading_color
+  assign heading_text = section.settings.brand_heading
+  assign subheading_text = section.settings.brand_subheading
+  assign show_newsletter = section.settings.show_newsletter
+  assign show_trust_badges = section.settings.show_trust_badges
+  assign show_payment = section.settings.show_payment_icons
+  assign show_powered_by = section.settings.show_powered_by
+
+  assign has_social = false
+  if settings.social_facebook != blank or settings.social_instagram != blank or settings.social_youtube != blank or settings.social_tiktok != blank or settings.social_twitter != blank or settings.social_pinterest != blank or settings.social_snapchat != blank or settings.social_linkedin != blank
+    assign has_social = true
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --cf-bg: {{ bg_color }};
+    --cf-bg-end: {{ bg_gradient_end }};
+    --cf-accent: {{ accent_color }};
+    --cf-accent2: {{ accent_secondary }};
+    --cf-text: {{ text_color }};
+    --cf-heading: {{ heading_color }};
+  }
+
+  .charged-footer-{{ section.id }} {
+    background: linear-gradient(180deg, var(--cf-bg) 0%, var(--cf-bg-end) 100%);
+    color: var(--cf-text);
+    font-family: var(--font-body-family, sans-serif);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative gradient accent line at top */
+  .charged-footer-{{ section.id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cf-accent), var(--cf-accent2), var(--cf-accent));
+    background-size: 200% 100%;
+    animation: cf-gradient-shift-{{ section.id }} 4s ease infinite;
+  }
+
+  @keyframes cf-gradient-shift-{{ section.id }} {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* Subtle glow orb in background */
+  .charged-footer-{{ section.id }}::after {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba({{ accent_color.red }}, {{ accent_color.green }}, {{ accent_color.blue }}, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .charged-footer__inner-{{ section.id }} {
+    max-width: var(--page-width, 1200px);
+    margin: 0 auto;
+    padding: 80px 24px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Brand statement / hero area */
+  .charged-footer__hero-{{ section.id }} {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .charged-footer__brand-heading-{{ section.id }} {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--cf-heading);
+    margin: 0 0 16px;
+    background: linear-gradient(135deg, var(--cf-heading) 0%, var(--cf-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .charged-footer__brand-sub-{{ section.id }} {
+    font-size: 1.1rem;
+    color: var(--cf-text);
+    opacity: 0.7;
+    margin: 0;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  /* Newsletter - prominent */
+  .charged-footer__newsletter-{{ section.id }} {
+    max-width: 560px;
+    margin: 0 auto 56px;
+    text-align: center;
+  }
+
+  .charged-footer__nl-heading-{{ section.id }} {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cf-accent);
+    margin: 0 0 16px;
+  }
+
+  .charged-footer__nl-form-{{ section.id }} {
+    display: flex;
+    gap: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .charged-footer__nl-form-{{ section.id }}:focus-within {
+    border-color: var(--cf-accent);
+    box-shadow: 0 0 0 3px rgba({{ accent_color.red }}, {{ accent_color.green }}, {{ accent_color.blue }}, 0.15);
+  }
+
+  .charged-footer__nl-input-{{ section.id }} {
+    flex: 1;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--cf-heading);
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+
+  .charged-footer__nl-input-{{ section.id }}::placeholder {
+    color: var(--cf-text);
+    opacity: 0.4;
+  }
+
+  .charged-footer__nl-btn-{{ section.id }} {
+    padding: 14px 28px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, var(--cf-accent), var(--cf-accent2));
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+
+  .charged-footer__nl-btn-{{ section.id }}:hover {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+
+  @media (max-width: 479px) {
+    .charged-footer__nl-form-{{ section.id }} {
+      flex-direction: column;
+      border-radius: 10px;
+    }
+    .charged-footer__nl-btn-{{ section.id }} {
+      border-radius: 0 0 10px 10px;
+    }
+  }
+
+  .charged-footer__nl-success-{{ section.id }} {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--cf-accent);
+  }
+
+  .charged-footer__nl-error-{{ section.id }} {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #EF4444;
+  }
+
+  /* Link columns */
+  .charged-footer__columns-{{ section.id }} {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 40px;
+    margin-bottom: 56px;
+  }
+
+  .charged-footer__col-heading-{{ section.id }} {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cf-heading);
+    margin: 0 0 16px;
+    position: relative;
+    padding-bottom: 10px;
+  }
+
+  .charged-footer__col-heading-{{ section.id }}::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cf-accent), var(--cf-accent2));
+    border-radius: 2px;
+  }
+
+  .charged-footer__link-list-{{ section.id }} {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .charged-footer__link-list-{{ section.id }} li {
+    margin-bottom: 10px;
+  }
+
+  .charged-footer__link-list-{{ section.id }} a {
+    color: var(--cf-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    display: inline-block;
+  }
+
+  .charged-footer__link-list-{{ section.id }} a:hover {
+    opacity: 1;
+    color: var(--cf-accent);
+    transform: translateX(3px);
+  }
+
+  /* Social icons - large with hover */
+  .charged-footer__social-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .charged-footer__social-link-{{ section.id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: var(--cf-text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .charged-footer__social-link-{{ section.id }}:hover {
+    color: #fff;
+    background: linear-gradient(135deg, var(--cf-accent), var(--cf-accent2));
+    border-color: transparent;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba({{ accent_color.red }}, {{ accent_color.green }}, {{ accent_color.blue }}, 0.3);
+  }
+
+  .charged-footer__social-link-{{ section.id }} svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  /* Trust badges row */
+  .charged-footer__trust-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+    padding: 28px 24px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+  }
+
+  .charged-footer__trust-item-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--cf-text);
+    opacity: 0.7;
+  }
+
+  .charged-footer__trust-icon-{{ section.id }} {
+    width: 20px;
+    height: 20px;
+    color: var(--cf-accent);
+    flex-shrink: 0;
+  }
+
+  /* Payment icons */
+  .charged-footer__payment-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+  }
+
+  .charged-footer__payment-{{ section.id }}:hover {
+    opacity: 0.8;
+  }
+
+  .charged-footer__payment-{{ section.id }} svg {
+    height: 24px;
+    width: auto;
+  }
+
+  /* Bottom bar */
+  .charged-footer__bottom-{{ section.id }} {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 24px 0 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .charged-footer__bottom-left-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .charged-footer__copyright-{{ section.id }} {
+    font-size: 0.8rem;
+    opacity: 0.5;
+    margin: 0;
+  }
+
+  .charged-footer__copyright-{{ section.id }} a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .charged-footer__powered-{{ section.id }} {
+    font-size: 0.75rem;
+    opacity: 0.3;
+  }
+
+  .charged-footer__powered-{{ section.id }} a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .charged-footer__legal-links-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .charged-footer__legal-links-{{ section.id }} a {
+    font-size: 0.8rem;
+    color: var(--cf-text);
+    text-decoration: none;
+    opacity: 0.5;
+    transition: opacity 0.2s ease, color 0.2s ease;
+  }
+
+  .charged-footer__legal-links-{{ section.id }} a:hover {
+    opacity: 1;
+    color: var(--cf-accent);
+  }
+
+  @media (max-width: 599px) {
+    .charged-footer__bottom-{{ section.id }} {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .charged-footer__legal-links-{{ section.id }} {
+      justify-content: center;
+    }
+
+    .charged-footer__trust-{{ section.id }} {
+      gap: 20px;
+    }
+  }
+</style>
+
+<footer
+  class="charged-footer-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="footer-charged"
+  role="contentinfo"
+>
+  <div class="charged-footer__inner-{{ section.id }}">
+
+    {%- comment -%} Brand statement / hero {%- endcomment -%}
+    {%- if heading_text != blank or subheading_text != blank -%}
+      <div class="charged-footer__hero-{{ section.id }}">
+        {%- if heading_text != blank -%}
+          <h2 class="charged-footer__brand-heading-{{ section.id }}">{{ heading_text | escape }}</h2>
+        {%- endif -%}
+        {%- if subheading_text != blank -%}
+          <p class="charged-footer__brand-sub-{{ section.id }}">{{ subheading_text | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Newsletter {%- endcomment -%}
+    {%- if show_newsletter -%}
+      <div class="charged-footer__newsletter-{{ section.id }}">
+        {%- if section.settings.newsletter_label != blank -%}
+          <p class="charged-footer__nl-heading-{{ section.id }}">{{ section.settings.newsletter_label | escape }}</p>
+        {%- endif -%}
+        {%- form 'customer', id: 'charged-footer-nl-' | append: section.id -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="charged-footer__nl-form-{{ section.id }}">
+            <input
+              type="email"
+              name="contact[email]"
+              class="charged-footer__nl-input-{{ section.id }}"
+              placeholder="{{ section.settings.newsletter_placeholder | default: 'Your email address' | escape }}"
+              aria-label="Email address"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              required
+            >
+            <button type="submit" class="charged-footer__nl-btn-{{ section.id }}">
+              {{ section.settings.newsletter_button | default: 'Join Now' | escape }}
+            </button>
+          </div>
+          {%- if form.posted_successfully? -%}
+            <p class="charged-footer__nl-success-{{ section.id }}">Welcome! You are now subscribed.</p>
+          {%- endif -%}
+          {%- if form.errors -%}
+            <p class="charged-footer__nl-error-{{ section.id }}">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Link columns (via blocks) {%- endcomment -%}
+    {%- assign link_blocks = section.blocks | where: 'type', 'link_column' -%}
+    {%- if link_blocks.size > 0 -%}
+      <div class="charged-footer__columns-{{ section.id }}">
+        {%- for block in link_blocks -%}
+          <div {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="charged-footer__col-heading-{{ section.id }}">{{ block.settings.heading | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.menu != blank -%}
+              <ul class="charged-footer__link-list-{{ section.id }}" role="list">
+                {%- for link in linklists[block.settings.menu].links -%}
+                  <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Social icons - large {%- endcomment -%}
+    {%- if section.settings.show_social and has_social -%}
+      <div class="charged-footer__social-{{ section.id }}" aria-label="Follow us on social media">
+        {%- if settings.social_facebook != blank -%}
+          <a href="{{ settings.social_facebook }}" class="charged-footer__social-link-{{ section.id }}" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_instagram != blank -%}
+          <a href="{{ settings.social_instagram }}" class="charged-footer__social-link-{{ section.id }}" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zm0 10.162a3.999 3.999 0 110-7.998 3.999 3.999 0 010 7.998zm6.406-11.845a1.44 1.44 0 11-2.88 0 1.44 1.44 0 012.88 0z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_twitter != blank -%}
+          <a href="{{ settings.social_twitter }}" class="charged-footer__social-link-{{ section.id }}" aria-label="X (Twitter)" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_youtube != blank -%}
+          <a href="{{ settings.social_youtube }}" class="charged-footer__social-link-{{ section.id }}" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_tiktok != blank -%}
+          <a href="{{ settings.social_tiktok }}" class="charged-footer__social-link-{{ section.id }}" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_pinterest != blank -%}
+          <a href="{{ settings.social_pinterest }}" class="charged-footer__social-link-{{ section.id }}" aria-label="Pinterest" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 01.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12.017 24c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641 0 12.017 0z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_snapchat != blank -%}
+          <a href="{{ settings.social_snapchat }}" class="charged-footer__social-link-{{ section.id }}" aria-label="Snapchat" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12.922-.214.094-.03.189-.059.272-.08a.49.49 0 01.183-.026c.293.002.536.211.536.488a.5.5 0 01-.166.378c-.09.083-.456.327-1.74.776-.127.044-.254.088-.367.135-.136.057-.248.136-.324.248-.096.144-.12.34-.07.5.227.738.638 1.41 1.166 1.986.314.343.653.64.968.878a6.458 6.458 0 001.325.727c.283.12.527.181.71.198a.504.504 0 01.439.498c0 .044-.005.091-.017.137-.15.591-.726.958-1.572 1.26-.37.13-.734.217-1.013.284-.158.04-.295.073-.398.108-.181.063-.314.186-.414.358l-.01.017c-.295.56-.78.9-1.338 1.114-.572.22-1.224.308-1.858.367-.258.024-.534.055-.79.122-.184.054-.364.143-.533.29-.394.343-.75.842-1.358 1.153-.605.31-1.31.413-2.1.413-.755 0-1.442-.098-2.04-.399-.608-.305-.97-.806-1.362-1.148a1.52 1.52 0 00-.547-.299c-.267-.07-.552-.1-.813-.127-.638-.059-1.29-.147-1.86-.367-.556-.213-1.039-.552-1.332-1.108l-.012-.023c-.091-.163-.225-.283-.395-.342a7.166 7.166 0 00-.4-.11c-.281-.068-.648-.155-1.021-.288-.844-.3-1.41-.665-1.56-1.252a.493.493 0 01-.016-.138.501.501 0 01.44-.497c.18-.017.424-.078.707-.198.465-.197.93-.476 1.326-.727.314-.24.653-.536.968-.878.528-.576.938-1.249 1.166-1.988.05-.159.027-.355-.068-.498a.821.821 0 00-.326-.248 8.702 8.702 0 01-.37-.137c-.652-.228-1.206-.476-1.535-.646l-.015-.009a.5.5 0 01.178-.954c.05-.002.1.005.148.02.084.025.179.054.273.082.256.09.607.193.9.213.198.002.326-.043.401-.089a4.78 4.78 0 01-.033-.572c-.104-1.628-.23-3.654.298-4.847C6.86 1.069 10.217.793 11.206.793h1z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_linkedin != blank -%}
+          <a href="{{ settings.social_linkedin }}" class="charged-footer__social-link-{{ section.id }}" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Trust badges {%- endcomment -%}
+    {%- if show_trust_badges -%}
+      {%- assign trust_blocks = section.blocks | where: 'type', 'trust_badge' -%}
+      {%- if trust_blocks.size > 0 -%}
+        <div class="charged-footer__trust-{{ section.id }}">
+          {%- for block in trust_blocks -%}
+            <div class="charged-footer__trust-item-{{ section.id }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon == 'shield' -%}
+                <svg class="charged-footer__trust-icon-{{ section.id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              {%- elsif block.settings.icon == 'truck' -%}
+                <svg class="charged-footer__trust-icon-{{ section.id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              {%- elsif block.settings.icon == 'refresh' -%}
+                <svg class="charged-footer__trust-icon-{{ section.id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              {%- elsif block.settings.icon == 'lock' -%}
+                <svg class="charged-footer__trust-icon-{{ section.id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              {%- elsif block.settings.icon == 'star' -%}
+                <svg class="charged-footer__trust-icon-{{ section.id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {%- elsif block.settings.icon == 'check' -%}
+                <svg class="charged-footer__trust-icon-{{ section.id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              {%- endif -%}
+              <span>{{ block.settings.text | escape }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- comment -%} Payment icons {%- endcomment -%}
+    {%- if show_payment -%}
+      <div class="charged-footer__payment-{{ section.id }}" aria-label="Accepted payment methods">
+        {%- for type in shop.enabled_payment_types -%}
+          {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Bottom bar with legal links {%- endcomment -%}
+    <div class="charged-footer__bottom-{{ section.id }}">
+      <div class="charged-footer__bottom-left-{{ section.id }}">
+        <p class="charged-footer__copyright-{{ section.id }}">
+          &copy; {{ 'now' | date: '%Y' }} <a href="{{ routes.root_url }}">{{ shop.name }}</a>. {{ section.settings.copyright_text | default: 'All rights reserved.' | escape }}
+        </p>
+        {%- if show_powered_by -%}
+          <span class="charged-footer__powered-{{ section.id }}">
+            &middot; Powered by <a href="https://www.shopify.com" target="_blank" rel="noopener noreferrer">Shopify</a>
+          </span>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.legal_menu != blank -%}
+        <ul class="charged-footer__legal-links-{{ section.id }}" role="list">
+          {%- for link in linklists[section.settings.legal_menu].links -%}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer - Charged Style",
+  "tag": "section",
+  "class": "charged-footer-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Brand statement"
+    },
+    {
+      "type": "text",
+      "id": "brand_heading",
+      "label": "Heading",
+      "default": "Elevate Your Everyday"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_subheading",
+      "label": "Subheading",
+      "default": "Premium products designed to make a difference. Join thousands of happy customers."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#0A0A0F"
+    },
+    {
+      "type": "color",
+      "id": "gradient_end_color",
+      "label": "Background gradient end color",
+      "default": "#111118"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#6366F1"
+    },
+    {
+      "type": "color",
+      "id": "accent_secondary_color",
+      "label": "Secondary accent color",
+      "default": "#A855F7"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#A1A1AA"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#FAFAFA"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_label",
+      "label": "Newsletter label",
+      "default": "Join the Community"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Input placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button",
+      "label": "Button text",
+      "default": "Join Now"
+    },
+    {
+      "type": "header",
+      "content": "Social media"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show social media icons",
+      "default": true,
+      "info": "Links are configured in Theme Settings > Social Media."
+    },
+    {
+      "type": "header",
+      "content": "Trust badges"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_badges",
+      "label": "Show trust badges",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Bottom bar"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright text",
+      "default": "All rights reserved."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "label": "Show 'Powered by Shopify'",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "link_list",
+      "id": "legal_menu",
+      "label": "Legal links menu",
+      "info": "Select a menu for links like Privacy Policy, Terms of Service, etc."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_column",
+      "name": "Link column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Quick Links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "trust_badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield", "label": "Shield (Secure)" },
+            { "value": "truck", "label": "Truck (Shipping)" },
+            { "value": "refresh", "label": "Refresh (Returns)" },
+            { "value": "lock", "label": "Lock (Privacy)" },
+            { "value": "star", "label": "Star (Quality)" },
+            { "value": "check", "label": "Checkmark (Verified)" }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Secure Checkout"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "default": {
+    "blocks": [
+      {
+        "type": "link_column",
+        "settings": {
+          "heading": "Shop",
+          "menu": "footer"
+        }
+      },
+      {
+        "type": "link_column",
+        "settings": {
+          "heading": "Company",
+          "menu": "footer"
+        }
+      },
+      {
+        "type": "link_column",
+        "settings": {
+          "heading": "Support",
+          "menu": "footer"
+        }
+      },
+      {
+        "type": "trust_badge",
+        "settings": {
+          "icon": "shield",
+          "text": "Secure Checkout"
+        }
+      },
+      {
+        "type": "trust_badge",
+        "settings": {
+          "icon": "truck",
+          "text": "Free Shipping"
+        }
+      },
+      {
+        "type": "trust_badge",
+        "settings": {
+          "icon": "refresh",
+          "text": "Easy Returns"
+        }
+      },
+      {
+        "type": "trust_badge",
+        "settings": {
+          "icon": "lock",
+          "text": "Privacy Protected"
+        }
+      }
+    ]
+  }
+}
+{% endschema %}

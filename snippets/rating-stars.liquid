@@ -1,0 +1,50 @@
+{% comment %}
+  Rating Stars Snippet
+  Renders filled and empty star icons based on a rating value.
+
+  Accepts:
+  - rating: {Number} Rating value from 1 to 5 (required)
+  - max_rating: {Number} Maximum rating value (default: 5)
+  - show_value: {Boolean} Whether to show the numeric rating value (default: false)
+  - count: {Number} Number of reviews to display (optional)
+{% endcomment %}
+
+{%- liquid
+  assign rating_value = rating | default: 0 | round
+  assign max_stars = max_rating | default: 5
+  assign show_rating_value = show_value | default: false
+
+  if rating_value > max_stars
+    assign rating_value = max_stars
+  endif
+
+  if rating_value < 0
+    assign rating_value = 0
+  endif
+
+  assign empty_stars = max_stars | minus: rating_value
+-%}
+
+<div class="rating-stars" role="img" aria-label="{{ 'general.rating.label' | t: rating: rating_value, max: max_stars }}">
+  <div class="rating-stars__icons" aria-hidden="true">
+    {%- for i in (1..max_stars) -%}
+      {%- if i <= rating_value -%}
+        <span class="rating-stars__star rating-stars__star--filled">
+          {%- render 'icon-star' -%}
+        </span>
+      {%- else -%}
+        <span class="rating-stars__star rating-stars__star--empty">
+          {%- render 'icon-star-empty' -%}
+        </span>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  {%- if show_rating_value -%}
+    <span class="rating-stars__value">{{ rating | default: 0 }}</span>
+  {%- endif -%}
+
+  {%- if count != blank and count > 0 -%}
+    <span class="rating-stars__count">({{ count }})</span>
+  {%- endif -%}
+</div>
